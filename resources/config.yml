@@ -1,0 +1,42 @@
+# 改完执行 /jcreative reload
+
+# 对所有人禁用，包括管理员：不能拿、不能放、不能用，发射器也发射不了
+banned-items:
+  - COMMAND_BLOCK
+  - CHAIN_COMMAND_BLOCK
+  - REPEATING_COMMAND_BLOCK
+  - COMMAND_BLOCK_MINECART
+  - STRUCTURE_BLOCK
+  - JIGSAW
+  - TEST_BLOCK
+  - TEST_INSTANCE_BLOCK
+  - SPAWNER
+  - TRIAL_SPAWNER
+  - TNT
+  - TNT_MINECART
+  - END_CRYSTAL
+  - FIRE_CHARGE
+  - WITHER_SPAWN_EGG
+  - ENDER_DRAGON_SPAWN_EGG
+  - WARDEN_SPAWN_EGG
+  - ELDER_GUARDIAN_SPAWN_EGG
+
+# 不允许出现的实体
+banned-entities: [WITHER, ENDER_DRAGON, WARDEN, ELDER_GUARDIAN, TNT, TNT_MINECART, COMMAND_BLOCK_MINECART, SPAWNER_MINECART, END_CRYSTAL, FIREBALL, SMALL_FIREBALL, DRAGON_FIREBALL, WITHER_SKULL, LIGHTNING_BOLT]
+
+# 每个区块最多多少个
+per-chunk:
+  mobs: 15        # 动物、怪物、村民
+  decorations: 100 # 盔甲架、物品展示框、画、展示实体
+  vehicles: 10    # 船、矿车
+  others: 60      # 掉落物、弹射物等
+# 整个世界最多多少只生物
+world-mobs: 300
+
+# 每个区块每秒最多多少次红石和活塞变化，超过就暂停这个区块的红石
+redstone-per-second: 600
+
+# 没有 jinkracreative.anycommand 权限的人只能用下面的指令，其他的不能用也看不到
+allowed-commands: [spawn, goto, tpto, hub, lobby, server, tell, msg, w, m, reply, r, skin]
+# 这些插件的指令全部放行，能不能用由各自的权限决定
+allowed-plugins: [FastAsyncWorldEdit]

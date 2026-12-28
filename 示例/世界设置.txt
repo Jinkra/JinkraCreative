@@ -1,0 +1,34 @@
+gamerule fire_spread_radius_around_player 0
+gamerule fire_damage false
+gamerule tnt_explodes false
+gamerule mob_griefing false
+gamerule spawn_mobs false
+gamerule spawn_monsters false
+gamerule spawn_patrols false
+gamerule spawn_phantoms false
+gamerule spawn_wandering_traders false
+gamerule spawn_wardens false
+gamerule spawner_blocks_work false
+gamerule command_blocks_work false
+gamerule command_block_output false
+gamerule raids false
+gamerule advance_time false
+gamerule advance_weather false
+gamerule random_tick_speed 0
+gamerule block_drops false
+gamerule entity_drops false
+gamerule mob_drops false
+gamerule fall_damage false
+gamerule drowning_damage false
+gamerule freeze_damage false
+gamerule pvp false
+gamerule keep_inventory true
+gamerule immediate_respawn true
+gamerule show_advancement_messages false
+gamerule respawn_radius 0
+gamerule max_block_modifications 32768
+time set noon
+weather clear
+worldborder center 0 0
+worldborder set 4000
+setworldspawn 0 1 0
