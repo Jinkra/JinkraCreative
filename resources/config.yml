@@ -1,5 +1,8 @@
 # 改完执行 /jcreative reload
 
+# 没有 jinkracreative.build 权限的人固定为冒险模式，进服后看到这句；留空就不提示
+visitor-message: 游客用户无建筑权限，请向技术或主管申请成员权限
+
 # 对所有人禁用，包括管理员：不能拿、不能放、不能用，发射器也发射不了
 banned-items:
   - COMMAND_BLOCK

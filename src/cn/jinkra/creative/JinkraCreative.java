@@ -26,6 +26,8 @@ public final class JinkraCreative extends JavaPlugin implements Listener {
     private final Map<Long, Integer> redstone = new HashMap<>();
     private final Map<Long, Long> warned = new HashMap<>();
     private final Map<UUID, Integer> worldMobs = new HashMap<>();
+    /** 现在只能参观的人，拿到建造权限后换回创造模式 */
+    private final Set<UUID> visitors = new HashSet<>();
 
     @Override public void onEnable() {
         saveDefaultConfig();
@@ -34,6 +36,7 @@ public final class JinkraCreative extends JavaPlugin implements Listener {
         getServer().getScheduler().runTaskTimer(this, () -> {
             redstone.clear();
             for (World w : Bukkit.getWorlds()) worldMobs.put(w.getUID(), w.getEntitiesByClass(Mob.class).size());
+            Bukkit.getOnlinePlayers().forEach(this::checkMode);
         }, 20, 20);
     }
 
@@ -155,10 +158,55 @@ public final class JinkraCreative extends JavaPlugin implements Listener {
         if (!e.getPlayer().hasPermission("jinkracreative.anycommand")) e.getCommands().removeIf(s -> !allowed(s));
     }
 
+    // ---------- 游客只能用冒险模式 ----------
+    private static boolean builder(Player p) { return p.hasPermission("jinkracreative.build"); }
+
+    /** 每秒看一次：中途改了权限组不用重进 */
+    private void checkMode(Player p) {
+        if (builder(p)) { if (visitors.remove(p.getUniqueId())) p.setGameMode(GameMode.CREATIVE); return; }
+        if (p.getGameMode() != GameMode.ADVENTURE) p.setGameMode(GameMode.ADVENTURE);
+        String tip = String.valueOf(getConfig().getString("visitor-message")); // 不写默认值，旧配置里没有这项时才会用 jar 里的
+        if (visitors.add(p.getUniqueId()) && !tip.isEmpty()) // 晚一秒，排在进服提示后面
+            getServer().getScheduler().runTaskLater(this, () -> { if (p.isOnline() && !builder(p)) p.sendMessage(Component.text(tip, NamedTextColor.RED)); }, 20);
+    }
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true) public void onMode(PlayerGameModeChangeEvent e) {
+        if (e.getNewGameMode() != GameMode.ADVENTURE && !builder(e.getPlayer())) e.setCancelled(true);
+    }
+    @EventHandler public void onQuit(PlayerQuitEvent e) { visitors.remove(e.getPlayer().getUniqueId()); }
+
     // ---------- 进服和指令 ----------
     @EventHandler public void onJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
-        if (p.getGameMode() != GameMode.CREATIVE) p.setGameMode(GameMode.CREATIVE);
+        GameMode mode = builder(p) ? GameMode.CREATIVE : GameMode.ADVENTURE;
+        if (p.getGameMode() != mode) p.setGameMode(mode);
+        if (p.isOp()) { noPacketLimit(p); noViaLimit(p); }
+    }
+
+    /** Paper 每秒 500 个数据包的上限没有“OP 除外”，投影粘贴会超。只对 OP 去掉；刷屏踢出本来就不管 OP */
+    private void noPacketLimit(Player p) {
+        try {
+            Object c = p.getClass().getMethod("getHandle").invoke(p);
+            for (int i = 0; i < 2; i++) c = c.getClass().getField("connection").get(c); // 玩家 → 监听器 → 连接
+            var lock = c.getClass().getDeclaredField("PACKET_LIMIT_LOCK"); lock.setAccessible(true);
+            var count = c.getClass().getDeclaredField("allPacketCounts"); count.setAccessible(true);
+            synchronized (lock.get(c)) { count.set(c, null); } // 空着就是不限
+        } catch (ReflectiveOperationException | RuntimeException x) { getLogger().warning("没能给 OP " + p.getName() + " 去掉数据包上限：" + x); }
+    }
+
+    /** ViaVersion 另有一道：7 秒里有 4 秒超过每秒 200 个包就踢，它自带按玩家关闭的接口 */
+    private void noViaLimit(Player p) {
+        var via = getServer().getPluginManager().getPlugin("ViaVersion");
+        if (via == null) return;
+        try {
+            var l = via.getClass().getClassLoader();
+            Object api = l.loadClass("com.viaversion.viaversion.api.Via").getMethod("getAPI").invoke(null);
+            Object c = l.loadClass("com.viaversion.viaversion.api.ViaAPI").getMethod("getConnection", UUID.class).invoke(api, p.getUniqueId());
+            if (c != null) {
+                Object t = l.loadClass("com.viaversion.viaversion.api.connection.UserConnection").getMethod("getPacketTracker").invoke(c);
+                t.getClass().getMethod("setPacketLimiterEnabled", boolean.class).invoke(t, false);
+            }
+            else getLogger().warning("ViaVersion 里找不到 OP " + p.getName() + " 的连接，它的数据包上限没有去掉");
+        } catch (ReflectiveOperationException | RuntimeException x) { getLogger().warning("没能给 OP " + p.getName() + " 去掉 ViaVersion 的数据包上限：" + x); }
     }
 
     @Override public boolean onCommand(CommandSender s, Command c, String label, String[] a) {

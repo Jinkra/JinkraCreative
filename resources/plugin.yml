@@ -1,10 +1,10 @@
 name: JinkraCreative
-version: 1.0.1
+version: 1.1.0
 main: cn.jinkra.creative.JinkraCreative
 api-version: '1.21'
 author: Jinkra
 description: 自由创造服的安全限制：防火、禁用危险方块、实体和红石上限、指令白名单
-softdepend: [FastAsyncWorldEdit, AxiomPaper]
+softdepend: [FastAsyncWorldEdit, AxiomPaper, ViaVersion]
 commands:
   spawn:
     description: 回到出生点
@@ -17,6 +17,9 @@ commands:
     usage: /jcreative reload
     permission: jinkracreative.admin
 permissions:
+  jinkracreative.build:
+    description: 创造模式；没有它的人固定为冒险模式，只能参观
+    default: true
   jinkracreative.admin:
     description: 可用 /jcreative reload
     default: op
